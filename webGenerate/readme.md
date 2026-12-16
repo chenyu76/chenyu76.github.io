@@ -2,14 +2,35 @@
 
 通过Github action, 每次push上去时会通过npm调用`webGenerate/main.ts`，将目录下的`.md`文件都转成`.html`,然后遍历文件夹，将这些html加入到网站目录中
 
-## Github仓库
+## 同步 GitHub 仓库
 
-配置在`webConfig.js`中的仓库会被下载到对应位置。可以访问
+在 `webConfig.ts` 中按项目选择同步方式。每次构建网站时获取最新内容。注意其他项目发布 Release 没法自动触发本站构建。
+
+- `gitRepositories` 下载默认分支的 `HEAD.zip`，解压到配置目录下以仓库名命名的子目录。没有首页时，脚本会将 `README.md` 改名为 `index.md`。
+- `releaseRepositories` 从最新正式 Release 中下载指定附件。
+
+普通仓库仍按目录分组填写。`webConfig.ts` 在内部转换后导出 `{ repo, dest }` 数组，其中 `dest` 已包含仓库名。例如 `program` 下的 `hextris` 对应 `program/hextris`。Release 配置直接填写完整目标目录，并额外指定 `asset`。
+
+```ts
+export const releaseRepositories: ReleaseRepository[] = [
+  {
+    repo: toMyRepo("baguenaudier-animation"),
+    asset: "index.html",
+    dest: "program/baguenaudier-animation",
+  },
+  {
+    repo: "https://github.com/example/project",
+    asset: "web-*.zip",
+    dest: "program/project",
+  },
+];
+```
+
+`asset` 区分大小写，匹配完整文件名。`*` 匹配任意数量的字符，`?` 匹配一个字符。每条配置必须匹配且仅匹配一个附件。匹配、下载或解压失败会中止构建，保留线上旧站。
 
 ## 主页推荐
 
-- 配置在`webConfig.js`中的推荐会被显示在主页上
-- 同时可以同步一些别的仓库到网站上，如果没有index，readme会被重命名为index
+- 配置在 `webConfig.ts` 中的 `recommend` 会显示在主页上。
 
 ## 特殊的markdown语法
 
@@ -22,14 +43,10 @@
 
 ## 手动使用
 
-生成：
+在 `webGenerate` 目录下运行。同步需要 `curl` 和 `unzip`。
 
 ```bash
-npm start
-```
-
-清理：
-
-```bash
-npm run clean
+npm start           # 同步仓库和 Release，生成网站
+npm run start:test  # 跳过两类同步，使用本地已有文件生成网站
+npm run clean       # 删除生成的文件和同步目录
 ```

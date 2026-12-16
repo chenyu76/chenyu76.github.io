@@ -1,0 +1,1960 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nine Rings</title>
+    <style>
+      [hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: dark;
+  --bg: #0c1016;
+  --panel: #141a22;
+  --line: #28303c;
+  --ink: #f0f4fa;
+  --muted: #9aa9ba;
+  --accent: #60e0c1;
+  --active: #193638;
+  --gap: 18px;
+  font:
+    15px/1.5 system-ui,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 1800px;
+  padding: 0 clamp(16px, 3vw, 56px) 3vh;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  margin: 0;
+}
+button,
+select {
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+  border-radius: 8px;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 9px;
+  color: #d0dae4;
+  white-space: nowrap;
+}
+button:hover,
+select:hover {
+  background: #ffffff10;
+  color: white;
+}
+button:active {
+  transform: scale(0.96);
+}
+button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--active);
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.symbols {
+  display: none;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+header,
+main,
+.asideTop,
+.transport,
+.clock,
+.options,
+.center,
+.tools,
+.zoom,
+.hint,
+#jump,
+h2 {
+  display: flex;
+  align-items: center;
+}
+header {
+  height: clamp(68px, 10vh, 94px);
+}
+.logo {
+  width: 50px;
+  height: 34px;
+  color: var(--accent);
+  margin-right: 12px;
+}
+h1 {
+  font-size: 24px;
+  letter-spacing: 0.08em;
+}
+.sub {
+  margin-left: 17px;
+  border-left: 1px solid #38414d;
+  padding-left: 17px;
+  color: var(--muted);
+  letter-spacing: 0.07em;
+}
+.direction {
+  display: flex;
+  margin-inline: auto;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+}
+.direction button {
+  min-width: 88px;
+  padding-inline: 16px;
+  font-weight: 600;
+}
+:lang(en) h1,
+:lang(en) .sub {
+  letter-spacing: 0;
+}
+#language {
+  color: #d0dae4;
+  font-size: 14px;
+}
+main {
+  height: max(530px, calc(97dvh - clamp(68px, 10vh, 94px)));
+  align-items: stretch;
+  gap: var(--gap);
+}
+.player,
+aside {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.player {
+  flex: 1;
+}
+.player:fullscreen,
+.player.cover {
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  height: 100dvh;
+}
+.player.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+.stage {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  background: radial-gradient(
+    ellipse at 48% 45%,
+    #243647 0,
+    #172330 51%,
+    #111923 95%
+  );
+  isolation: isolate;
+}
+.stage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#bed5e516 0.95px, transparent 1px) 50% 50% / 23px
+    23px;
+  pointer-events: none;
+  z-index: -1;
+}
+#view {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#view:active {
+  cursor: grabbing;
+}
+.stage > div {
+  position: absolute;
+}
+.info {
+  top: 24px;
+  left: 28px;
+  pointer-events: none;
+  text-shadow: 0 1px 6px #111924;
+}
+.info > div {
+  color: #9eafc3;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+strong {
+  font-size: 17px;
+  color: var(--ink);
+  font-weight: 600;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 600;
+  gap: 10px;
+}
+.info h2 {
+  font-size: 22px;
+  margin-top: 5px;
+}
+.ring {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--ring);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--ring) 20%, transparent);
+}
+.info .ring {
+  width: 18px;
+  height: 18px;
+  border-width: 4px;
+}
+.tools,
+.zoom {
+  right: 23px;
+  gap: 6px;
+}
+.tools {
+  top: 24px;
+}
+.tools button,
+.zoom {
+  border: 1px solid #ffffff20;
+  background: #0e1622b8;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.tools button:hover,
+.zoom button:hover {
+  background: #243542;
+}
+.tools button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+#focus {
+  padding: 0 12px;
+}
+.zoom {
+  bottom: 21px;
+  gap: 0;
+}
+.zoom button + button {
+  border-left: 1px solid #ffffff20;
+  border-radius: 0 9px 9px 0;
+}
+.hint {
+  bottom: 27px;
+  left: 28px;
+  color: #99abbf;
+  font-size: 13px;
+  pointer-events: none;
+}
+#gesture::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 3px;
+  height: 3px;
+  background: #8692a2;
+  border-radius: 50%;
+  margin: 0 10px;
+}
+#error {
+  position: absolute;
+  inset: 40% 10% auto;
+  text-align: center;
+}
+.controls {
+  padding: 8px 28px 19px;
+  border-top: 1px solid var(--line);
+}
+.scrub {
+  height: 40px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+#timeline {
+  padding: 0;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  cursor: pointer;
+  background: transparent;
+  touch-action: none;
+  accent-color: var(--accent);
+}
+.scrub:before {
+  content: "";
+  height: 5px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--pos, 0%),
+    #394454 var(--pos, 0%)
+  );
+}
+#timeline::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--accent);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 0 0 4px #60e0c120;
+}
+#timeline::-moz-range-thumb {
+  border: 0;
+  background: var(--accent);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+#timeline::-moz-range-track {
+  background: transparent;
+}
+#preview {
+  position: absolute;
+  bottom: 37px;
+  transform: translateX(-50%);
+  background: #071015;
+  border: 1px solid #ffffff25;
+  padding: 6px 10px;
+  white-space: nowrap;
+  border-radius: 7px;
+  font-size: 13px;
+  pointer-events: none;
+}
+.transport {
+  justify-content: space-between;
+  position: relative;
+  min-height: 49px;
+}
+.clock {
+  gap: 9px;
+  color: var(--muted);
+  font-size: 14px;
+}
+#time {
+  color: var(--ink);
+}
+.center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 19px;
+}
+.center svg {
+  width: 24px;
+  height: 24px;
+}
+#play {
+  border-radius: 50%;
+  background: var(--accent);
+  color: #082523;
+  width: 49px;
+  height: 49px;
+}
+#play:hover {
+  background: #89efd7;
+}
+.options {
+  gap: 6px;
+}
+select {
+  appearance: none;
+  text-align: center;
+  padding: 6px;
+  font-weight: 500;
+}
+select option {
+  background: var(--panel);
+}
+#speed {
+  min-width: 60px;
+}
+aside {
+  width: clamp(295px, 24vw, 380px);
+  flex: none;
+}
+.asideTop {
+  justify-content: space-between;
+  padding: 22px 20px 17px;
+}
+.asideTop svg {
+  color: var(--accent);
+}
+#filter {
+  appearance: auto;
+  padding: 5px 7px;
+  color: #c8d3df;
+  font-size: 14px;
+  border: 1px solid #35404d;
+}
+#jump {
+  gap: 9px;
+  margin: 0 20px 17px;
+}
+#number {
+  border-radius: 8px;
+  border: 1px solid #36404d;
+  background: #10151d;
+  width: 0;
+  flex: 1;
+  height: 39px;
+  font-size: 14px;
+  padding: 0 12px;
+  appearance: textfield;
+}
+#number::placeholder {
+  color: #8897ab;
+}
+#number::-webkit-inner-spin-button {
+  appearance: none;
+}
+#jump button {
+  background: #283441;
+  height: 39px;
+  font-size: 14px;
+  padding: 0 14px;
+  gap: 6px;
+}
+#jump button:hover {
+  background: #344555;
+}
+#jump svg {
+  width: 16px;
+}
+#rows {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3c4957 transparent;
+  flex: 1;
+  border-block: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+.row {
+  text-decoration: none;
+  color: #d0dae4;
+  width: 100%;
+  border-radius: 0;
+  display: grid;
+  grid-template-columns: 36px 16px 1fr auto;
+  align-items: center;
+  text-align: left;
+  height: 51px;
+  padding: 0 21px 0 18px;
+  border-left: 3px solid transparent;
+  gap: 10px;
+  font-size: 15px;
+}
+.row span,
+.row time {
+  font-size: 13px;
+  color: var(--muted);
+}
+.row[aria-current] {
+  border-color: var(--accent);
+  background: var(--active);
+  color: #efffff;
+}
+.row[aria-current] span,
+.row[aria-current] time {
+  color: var(--accent);
+}
+#current {
+  height: 48px;
+  color: var(--accent);
+  font-size: 14px;
+}
+@media (max-width: 1050px) {
+  body {
+    padding-inline: 15px;
+  }
+  main {
+    gap: 12px;
+  }
+  aside {
+    width: 273px;
+  }
+  .controls {
+    padding-inline: 18px;
+  }
+  .center {
+    gap: 9px;
+  }
+  .options {
+    gap: 0;
+  }
+  .row {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .asideTop {
+    padding-inline: 14px;
+  }
+  #jump {
+    margin-inline: 14px;
+  }
+}
+@media (max-width: 860px) {
+  main {
+    height: auto;
+    flex-direction: column;
+  }
+  .player {
+    flex: none;
+    height: clamp(470px, 68dvh, 760px);
+  }
+  aside {
+    width: 100%;
+    height: 440px;
+  }
+  header {
+    height: 65px;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  .sub {
+    font-size: 13px;
+    margin-left: 10px;
+    padding-left: 10px;
+  }
+  .logo {
+    width: 40px;
+    margin-right: 8px;
+  }
+  .asideTop {
+    padding: 12px 16px;
+  }
+  #jump {
+    margin: 0 16px 12px;
+  }
+  .row {
+    padding: 0 19px;
+  }
+}
+@media (max-width: 800px) {
+  .sub {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  header {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 0 12px;
+    row-gap: 8px;
+  }
+  #language {
+    margin-left: auto;
+  }
+  .direction {
+    order: 1;
+    width: 100%;
+  }
+  .direction button {
+    flex: 1;
+  }
+}
+@media (max-width: 570px) {
+  body {
+    padding: 0 10px 12px;
+  }
+  .player,
+  aside {
+    border-radius: 13px;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  .info {
+    left: 15px;
+    top: 14px;
+  }
+  .info > div,
+  .clock {
+    font-size: 12px;
+  }
+  strong {
+    font-size: 14px;
+  }
+  .info h2 {
+    font-size: 17px;
+    gap: 7px;
+  }
+  .info .ring {
+    height: 14px;
+    width: 14px;
+    border-width: 3px;
+  }
+  .hint {
+    font-size: 11px;
+    left: 14px;
+    bottom: 19px;
+  }
+  .tools,
+  .zoom {
+    right: 12px;
+  }
+  .tools {
+    top: 14px;
+  }
+  .zoom {
+    bottom: 11px;
+  }
+  .tools button,
+  .zoom button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .stage svg {
+    width: 17px;
+  }
+  .controls {
+    padding: 0 14px 12px;
+  }
+  .clock {
+    gap: 5px;
+  }
+  .transport {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+  }
+  .center {
+    position: static;
+    transform: none;
+    grid-row: 2;
+    grid-column: 1/3;
+    justify-content: center;
+    gap: 24px;
+  }
+  .options {
+    justify-self: end;
+  }
+  #play {
+    width: 44px;
+    height: 44px;
+  }
+  .scrub {
+    height: 32px;
+  }
+  #speed {
+    font-size: 14px;
+  }
+  .player {
+    height: clamp(430px, 63dvh, 610px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .player:fullscreen .controls,
+  .player.cover .controls {
+    padding-block: 0 6px;
+  }
+  .info {
+    top: 8px;
+    left: 16px;
+  }
+  .info h2 {
+    font-size: 16px;
+  }
+  .tools {
+    top: 10px;
+  }
+  .hint {
+    bottom: 15px;
+  }
+  .zoom {
+    bottom: 10px;
+  }
+}
+.row:not([aria-current]):hover {
+  background: #ffffff0b;
+}
+
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="playIcon" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"
+        />
+      </symbol>
+      <symbol id="pauseIcon" viewBox="0 0 24 24">
+        <path stroke-width="4.5" d="M7 5V19M17 5V19" />
+      </symbol>
+      <symbol id="prevIcon" viewBox="0 0 24 24"><path d="M5 5V19M19 5L9 12L19 19Z" /></symbol>
+      <symbol id="nextIcon" viewBox="0 0 24 24"><path d="M19 5V19M5 5L15 12L5 19Z" /></symbol>
+      <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7" /></symbol>
+      <symbol id="focusIcon" viewBox="0 0 24 24">
+        <path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5" />
+        <circle cx="12" cy="12" r="4" />
+      </symbol>
+      <symbol id="expandIcon" viewBox="0 0 24 24">
+        <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+      <symbol id="listIcon" viewBox="0 0 24 24">
+        <path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" />
+      </symbol>
+    </svg>
+    <header>
+      <svg class="logo" viewBox="0 0 56 36" aria-hidden="true">
+        <g transform="rotate(-31 28 18)" stroke-width="3.3">
+          <ellipse cx="16" cy="12" rx="10" ry="14" />
+          <ellipse cx="28" cy="18" rx="10" ry="14" />
+          <ellipse cx="40" cy="24" rx="10" ry="14" />
+        </g>
+      </svg>
+      <h1 data-text="name"></h1>
+      <span class="sub" data-text="subtitle"></span>
+      <div class="direction" role="group" data-label="direction">
+        <button id="solve" data-text="solve"></button>
+        <button id="reassemble" data-text="reassemble"></button>
+      </div>
+      <button id="language" data-text="language"></button>
+    </header>
+    <main>
+      <section class="player" data-label="player">
+        <div class="stage">
+          <canvas id="view" data-label="model"></canvas>
+          <div class="info">
+            <div>
+              <span data-text="step"></span>
+              <strong id="step">1</strong>
+              /
+              <span id="total"></span>
+              <span data-text="stepSuffix"></span>
+            </div>
+            <h2>
+              <i class="ring" id="marker"></i>
+              <span id="action"></span>
+            </h2>
+          </div>
+          <div class="tools">
+            <button id="focus" data-label="follow" aria-pressed="false">
+              <svg><use href="#focusIcon" /></svg>
+              <span data-text="focus"></span>
+            </button>
+            <button id="reset" data-label="reset">
+              <svg><use href="#resetIcon" /></svg>
+            </button>
+          </div>
+          <div class="hint">
+            <span data-text="rotate"></span>
+            <span id="gesture" data-text="pinch" hidden></span>
+          </div>
+          <div class="zoom">
+            <button id="minus" data-label="minus">
+              <svg><path d="M5 12h14" /></svg>
+            </button>
+            <button id="plus" data-label="plus">
+              <svg><path d="M5 12h14M12 5v14" /></svg>
+            </button>
+          </div>
+          <p id="error" hidden></p>
+        </div>
+        <div class="controls">
+          <div class="scrub">
+            <input id="timeline" type="range" min="0" step="any" value="0" data-label="timeline" />
+            <output id="preview" hidden></output>
+          </div>
+          <div class="transport">
+            <div class="clock">
+              <span id="time">00:00</span>
+              <span>/</span>
+              <span id="duration"></span>
+            </div>
+            <div class="center">
+              <button id="previous" data-label="previous">
+                <svg><use href="#prevIcon" /></svg>
+              </button>
+              <button id="play" data-label="play">
+                <svg><use href="#playIcon" /></svg>
+              </button>
+              <button id="next" data-label="next">
+                <svg><use href="#nextIcon" /></svg>
+              </button>
+            </div>
+            <div class="options">
+              <button id="loop" aria-pressed="false" data-label="loop">
+                <svg>
+                  <path
+                    d="M3 11V9a4 4 0 0 1 4-4h13l-3-3m3 3-3 3M21 13v2a4 4 0 0 1-4 4H4l3 3m-3-3 3-3"
+                  />
+                </svg>
+              </button>
+              <select id="speed" data-label="speed">
+                <option value=".25">0.25×</option>
+                <option value=".5">0.5×</option>
+                <option selected value="1">1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+                <option value="8">8×</option>
+              </select>
+              <button id="full" data-label="fullscreen">
+                <svg><use href="#expandIcon" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="asideTop">
+          <h2>
+            <svg><use href="#listIcon" /></svg>
+            <span data-text="steps"></span>
+          </h2>
+          <select id="filter" data-label="filter">
+            <option value="0" data-text="all"></option>
+          </select>
+        </div>
+        <form id="jump">
+          <input type="number" id="number" min="1" required data-label="number" />
+          <button>
+            <span data-text="jump"></span>
+            <svg><use href="#arrow" /></svg>
+          </button>
+        </form>
+        <div id="rows" data-label="rows"></div>
+        <button id="current" data-text="current"></button>
+      </aside>
+    </main>
+    <script id="data" type="application/json">
+      {"fps":24,"introHold":18,"introMove":30,"gap":3,"separation":28,"finalHold":44,"initialPlate":[-2.48344779,-7.85806608],"initialPair":[0,2.59696876,0,0,60,0,0],"restHeight":-9.8,"drop":-3,"eye":2.2639917,"on":[0,1.54,0,0,64,0,0],"off":[0,-1.21,0,0,64,0,0],"offsets":[0,-1,-2,1,-3,-4,-5],"plateX":-0.00030836,"plateOffset":-8.0243876,"steps":"AQA4Aws4/wA4Agg4AQA4BREk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBxc4/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAk+xEk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBhQk/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBREk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAkCR04/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAk+xEk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAk+hQk/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBREk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAk+Rc4/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAk+xEk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBhQk/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBREk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAkCBo4/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAk+xEk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAk+hQk/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBREk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBxc4/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAk+xEk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBhQk/wAk/ggkAQAk/Qsk/wAkAggkAQAk/A4k/wAk/ggkAQAkAwsk/wAkAggkAQAkBREk/wAk/ggkAQAk/Qsk/wAkAggkAQAkBA4k/wAk/ggkAQAkAwsk/wAkAggkAQAk","controls":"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"}
+    </script>
+    <script>
+      "use strict";
+      // Local coordinates are Y-up. Instances share the four procedural meshes.
+function makeMeshes({ eye, plateX, plateOffset }) {
+  const { sin, cos, PI } = Math;
+  const turn = 2 * PI;
+  const meshes = [];
+  let vertices = [],
+    indices = [];
+  function vertex(x, y, z, nx, ny, nz) {
+    vertices.push(x, y, z, nx, ny, nz);
+    return vertices.length / 6 - 1;
+  }
+  function quad(a, b, c, d) {
+    indices.push(a, b, c, a, c, d);
+  }
+  function finish() {
+    meshes.push({
+      vertices: new Float32Array(vertices),
+      indices: new Uint16Array(indices),
+    });
+    vertices = [];
+    indices = [];
+  }
+
+  // Sweep circular sections, sharing the seam and the two poles of a ball.
+  function sweep(rows, sides, closed, point) {
+    const sections = Array.from({ length: rows }, (_, i) =>
+      Array.from({ length: sides }, (_, j) => point(i, (turn * j) / sides)),
+    );
+    for (let i = 0; i < rows - (closed ? 0 : 1); i++) {
+      const a = sections[i],
+        b = sections[(i + 1) % rows];
+      for (let j = 0; j < sides; j++) {
+        const k = (j + 1) % sides;
+        if (a[j] !== a[k]) indices.push(a[j], a[k], b[j]);
+        if (b[j] !== b[k]) indices.push(a[k], b[k], b[j]);
+      }
+    }
+  }
+  function ball(y, z) {
+    const bottom = vertex(0, y - 0.8, z, 0, -1, 0),
+      top = vertex(0, y + 0.8, z, 0, 1, 0);
+    sweep(13, 24, false, (i, a) => {
+      if (i === 0) return bottom;
+      if (i === 12) return top;
+      const b = ((i - 6) * PI) / 12;
+      const nx = cos(b) * cos(a),
+        ny = sin(b),
+        nz = -cos(b) * sin(a);
+      return vertex(0.8 * nx, y + 0.8 * ny, z + 0.8 * nz, nx, ny, nz);
+    });
+  }
+  function hoop(radius, handle = false) {
+    sweep(48, 12, true, (i, b) => {
+      b = -b;
+      const a = (-turn * i) / 48;
+      const z = handle ? (i > 0 && i < 24 ? -20.410629 : 1) : 0;
+      const r = radius + 0.25 * cos(b);
+      return vertex(
+        r * cos(a),
+        0.25 * sin(b),
+        z + r * sin(a),
+        cos(a) * cos(b),
+        sin(b),
+        sin(a) * cos(b),
+      );
+    });
+  }
+  hoop(2, true);
+  sweep(2, 12, false, (i, a) =>
+    vertex(
+      0.25 * cos(a),
+      0.25 * sin(a),
+      i ? -22.410629 : -28.224339,
+      cos(a),
+      sin(a),
+      0,
+    ),
+  );
+  ball(0, -28.224339);
+  finish();
+
+  // Tile nine square annuli and close the outside with two semicircular ends.
+  function plate(x, z, side, nx = 0, nz = 0) {
+    return vertex(
+      x - plateX,
+      side > 0 ? 0.18738139 : -0.18960047,
+      z - 8 - plateOffset,
+      nx,
+      nx || nz ? 0 : side,
+      nz,
+    );
+  }
+  function wall(x, z, u, v, nx, nz) {
+    quad(
+      plate(x, z, -1, nx, nz),
+      plate(x, z, 1, nx, nz),
+      plate(u, v, 1, nx, nz),
+      plate(u, v, -1, nx, nz),
+    );
+  }
+  // Join two hole edges to one edge of the square, so every seam
+  // lines up with the neighbouring tile, side wall or end cap.
+  function rim(j) {
+    const a = (turn * j) / 16;
+    return [cos(a), sin(a)];
+  }
+  for (let j = 0; j < 16; j += 2) {
+    const [x, z] = rim(j),
+      [u, v] = rim(j + 1),
+      [p, q] = rim(j + 2);
+    const ax = Math.round(x),
+      az = Math.round(z),
+      bx = Math.round(p),
+      bz = Math.round(q);
+    for (let center = -8; center <= 8; center += 2) {
+      for (const side of [-1, 1]) {
+        const a = plate(ax, center + az, side),
+          b = plate(bx, center + bz, side);
+        const c = plate(x / 2, center + z / 2, side),
+          d = plate(u / 2, center + v / 2, side),
+          e = plate(p / 2, center + q / 2, side);
+        if (side > 0) indices.push(a, c, d, a, d, b, b, d, e);
+        else indices.push(a, d, c, a, b, d, b, e, d);
+      }
+      if (ax === bx) wall(ax, center + az, bx, center + bz, ax, 0);
+    }
+  }
+  for (let j = 0; j < 16; j++) {
+    const [x, z] = rim(j),
+      [u, v] = rim(j + 1),
+      [nx, nz] = rim(j + 0.5);
+    for (let center = -8; center <= 8; center += 2)
+      wall(u / 2, center + v / 2, x / 2, center + z / 2, -nx, -nz);
+    const end = j < 8 ? 9 : -9;
+    for (const side of [-1, 1]) {
+      const face = [
+        plate(0, end, side),
+        plate(u, end + v, side),
+        plate(x, end + z, side),
+      ];
+      indices.push(...(side > 0 ? face : face.reverse()));
+    }
+    wall(x, end + z, u, end + v, nx, nz);
+  }
+  finish();
+
+  // Each stem joins a vertical rod, its small eye in the YZ plane and a ball.
+  const base = -11.446589;
+  sweep(2, 12, false, (i, a) =>
+    vertex(
+      0.25 * cos(a),
+      i ? eye - 0.6 : base,
+      -0.25 * sin(a),
+      cos(a),
+      0,
+      -sin(a),
+    ),
+  );
+  sweep(48, 12, true, (i, b) => {
+    const a = (-turn * i) / 48,
+      r = 0.6 + 0.25 * cos(b);
+    return vertex(
+      0.25 * sin(b),
+      eye + r * cos(a),
+      r * sin(a),
+      sin(b),
+      cos(a) * cos(b),
+      sin(a) * cos(b),
+    );
+  });
+  ball(base, 0);
+  finish();
+  hoop(3);
+  finish();
+  return meshes;
+}
+
+// Timeline frames are zero-based. State bit 0 represents the first ring.
+const RING_COUNT = 9;
+const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+
+function unpackMotion({ steps, controls, ...settings }) {
+  const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  const packed = new Int8Array(bytes(steps).buffer);
+  const moves = [];
+  let begin = settings.introHold + settings.introMove;
+  let state = (1 << RING_COUNT) - 1;
+  for (let i = 0; i < packed.length; i += 3) {
+    const ring = Math.abs(packed[i]),
+      slide = packed[i + 1];
+    const entry = begin + slide,
+      exit = entry + packed[i + 2],
+      end = exit + slide;
+    moves.push({ begin, entry, exit, end, ring, remove: packed[i] > 0, state });
+    state ^= 1 << (ring - 1);
+    begin = end + settings.gap;
+  }
+  const frames = begin + settings.separation + settings.finalHold + 1;
+  return {
+    ...settings,
+    moves,
+    frames,
+    controls: new Float32Array(bytes(controls).buffer),
+  };
+}
+
+// Reverse the interval boundaries as well as the action. Both clocks count up.
+function reverseMoves(moves, last) {
+  return moves
+    .slice()
+    .reverse()
+    .map(({ begin, entry, exit, end, ring, remove, state }) => ({
+      begin: last - end,
+      entry: last - exit,
+      exit: last - entry,
+      end: last - begin,
+      ring,
+      remove: !remove,
+      state: state ^ (1 << (ring - 1)),
+    }));
+}
+
+function locate(moves, frame) {
+  let lo = 0,
+    hi = moves.length;
+  while (hi - lo > 1) {
+    const mid = (hi + lo) >> 1;
+    if (moves[mid].begin <= frame) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
+// Interpolate the joint controls at the requested point in the passage.
+// The two tables have uniform knots and one extra control at each end.
+function passageKey(table, width, time) {
+  const t =
+    (time < 0.2
+      ? 2.5 * time * time
+      : time > 0.8
+        ? 0.8 - 2.5 * (1 - time) ** 2
+        : time - 0.1) / 0.8;
+  const intervals = table.length / width - 3;
+  const x = t * intervals,
+    i = Math.min(Math.floor(x), intervals - 1);
+  const f = x - i,
+    g = 1 - f;
+  const weights = [
+    g ** 3,
+    4 - 6 * f * f + 3 * f ** 3,
+    4 - 6 * g * g + 3 * g ** 3,
+    f ** 3,
+  ];
+  const q = new Float64Array(width);
+  for (let k = 0; k < 4; k++)
+    for (let j = 0; j < width; j++)
+      q[j] += (weights[k] * table[(i + k) * width + j]) / 6;
+  return q;
+}
+
+// The shaft leans toward the eye while
+// the ring rotates about it. Store both poses relative to the slot.
+function pairPoses(eye, height, [x, h, z, yaw, tilt, roll, az]) {
+  const rad = Math.PI / 360;
+  const dy = h - height,
+    len = Math.hypot(x, dy, z);
+  const norm = Math.sqrt(2 * len * (len + dy));
+  const a = z / norm,
+    b = -x / norm,
+    w = (len + dy) / norm;
+  const ca = Math.cos(az * rad),
+    sa = Math.sin(az * rad);
+  const stem = [
+    x - (eye * x) / len,
+    h - (eye * dy) / len,
+    z - (eye * z) / len,
+    a * ca - b * sa,
+    w * sa,
+    b * ca + a * sa,
+    w * ca,
+  ];
+  const cx = Math.cos(tilt * rad),
+    sx = Math.sin(tilt * rad),
+    cy = Math.cos(yaw * rad),
+    sy = Math.sin(yaw * rad),
+    cz = Math.cos(roll * rad),
+    sz = Math.sin(roll * rad);
+  // Intrinsic YXZ rotations, stored as xyzw quaternions.
+  const qx = cy * sx * cz + sy * cx * sz,
+    qy = sy * cx * cz - cy * sx * sz,
+    qz = cy * cx * sz - sy * sx * cz,
+    qw = cy * cx * cz + sy * sx * sz;
+  const ring = [
+    x + 6 * (qx * qz + qy * qw),
+    h + 6 * (qy * qz - qx * qw),
+    z + 3 - 6 * (qx * qx + qy * qy),
+    qx,
+    qy,
+    qz,
+    qw,
+  ];
+  return [new Float64Array(stem), new Float64Array(ring)];
+}
+
+function samplePassage(table, duration, eye, offsets) {
+  const width = 2 + 7 * offsets.length;
+  return Array.from({ length: 2 * duration + 1 }, (_, k) => {
+    const q = passageKey(table, width, k / (2 * duration));
+    const pairs = offsets.map((_, j) =>
+      pairPoses(eye, q[1], q.subarray(2 + 7 * j, 9 + 7 * j)),
+    );
+    return { slide: q[0], height: q[1], pairs };
+  });
+}
+
+// Only the next ring's state and the duration affect a passage. Cache the
+// half-frame poses once per combination and play installations backwards.
+function compilePassages({ controls, moves, eye, offsets }) {
+  const cache = new Map();
+  const half = controls.length / 2;
+  return moves.map(({ ring, state, entry, exit }) => {
+    const rear = (state >> ring) & 1;
+    const duration = exit - entry;
+    const key = 2 * duration + rear;
+    if (!cache.has(key)) {
+      const table = controls.subarray(rear * half, (rear + 1) * half);
+      cache.set(key, samplePassage(table, duration, eye, offsets));
+    }
+    return cache.get(key);
+  });
+}
+
+const ease = (t) => t * t * (3 - 2 * t);
+function openingPoses({
+  introMove,
+  initialPlate,
+  initialPair,
+  restHeight,
+  on,
+  eye,
+}) {
+  const [slide, initialHeight] = initialPlate;
+  return Array.from({ length: 2 * introMove + 1 }, (_, k) => {
+    const t = ease(k / (2 * introMove));
+    const height = initialHeight + (restHeight - initialHeight) * t;
+    const joints = on.map((v, j) => initialPair[j] + (v - initialPair[j]) * t);
+    return {
+      slide: slide * (1 - t),
+      height,
+      pair: pairPoses(eye, height, joints),
+    };
+  });
+}
+
+function createSampler(data) {
+  const { moves, eye, restHeight, offsets, off, on } = data;
+  const rest = [off, on].map((joints) => pairPoses(eye, restHeight, joints));
+  const passages = compilePassages(data);
+  const intro = openingPoses(data);
+  const separationStart = moves.at(-1).end + data.gap;
+
+  function writeKeyframe(frame, poses) {
+    const i = locate(moves, frame);
+    const { begin, entry, exit, end, ring, remove } = moves[i];
+    const active = ring - 1;
+    let state = moves[i].state,
+      slide = 0,
+      height = restHeight,
+      drop = 0,
+      path,
+      opening;
+    if (frame < begin) {
+      opening = intro[2 * Math.max(0, frame - data.introHold)];
+      slide = opening.slide;
+      height = opening.height;
+    } else if (frame >= separationStart) {
+      state = 0;
+      drop =
+        data.drop *
+        ease(Math.min(1, (frame - separationStart) / data.separation));
+      height += drop;
+    } else if (frame >= entry && frame <= exit) {
+      path = passages[i][2 * (remove ? frame - entry : exit - frame)];
+      slide = 2 * active + path.slide;
+      height = path.height;
+    } else {
+      if (frame > exit) state ^= 1 << active;
+      // Approach and return use the same eased slide in opposite directions.
+      const elapsed = Math.min(frame - begin, end - frame);
+      if (elapsed > 0) slide = 2 * active * ease(elapsed / (entry - begin));
+    }
+    const plate = poses[0];
+    plate[0] = data.plateX;
+    plate[1] = height;
+    plate[2] = slide + data.plateOffset;
+    plate[6] = 1;
+    for (let j = 0; j < RING_COUNT; j++) {
+      const slot = path
+        ? offsets.indexOf(Math.max(offsets.at(-1), j - active))
+        : -1;
+      const parts =
+        opening?.pair ?? path?.pairs[slot] ?? rest[(state >> j) & 1];
+      for (let k = 0; k < 2; k++) {
+        const p = poses[1 + j + RING_COUNT * k];
+        p.set(parts[k]);
+        p[1] += drop;
+        p[2] += slide - 2 * j;
+      }
+    }
+  }
+
+  const poseBuffer = () =>
+    Array.from({ length: 1 + 2 * RING_COUNT }, () => new Float64Array(7));
+  // Reuse both scratch buffers. Callers consume the result before the next sample.
+  const a = poseBuffer(),
+    b = poseBuffer();
+  return (frame) => {
+    const x = 2 * frame;
+    const index = Math.floor(x),
+      t = x - index;
+    writeKeyframe(index / 2, a);
+    if (t === 0) return a;
+    writeKeyframe((index + 1) / 2, b);
+    for (let i = 0; i < a.length; i++) {
+      const p = a[i];
+      for (let j = 0; j < 7; j++) p[j] += (b[i][j] - p[j]) * t;
+      const norm = Math.hypot(p[3], p[4], p[5], p[6]);
+      for (let j = 3; j < 7; j++) p[j] /= norm;
+    }
+    return a;
+  };
+}
+
+function cameraProjection(view, orbit, data, poses, move, frame) {
+  const { azimuth, elevation, zoom, focused } = orbit;
+  const { ring, entry, exit } = move;
+  const s = Math.sin(azimuth),
+    c = Math.cos(azimuth),
+    h = Math.sin(elevation),
+    k = Math.cos(elevation);
+  const right = [c, 0, -s],
+    up = [-s * h, k, -c * h],
+    front = [s * k, h, c * k];
+  const w = view.clientWidth,
+    height = view.clientHeight;
+  const track = poses[RING_COUNT + ring];
+  // Follow the long approach slide, holding the overview still while rings turn.
+  // The upper and lower limits include the raised eye and the ball ends.
+  const shift = clamp(poses[0][2] - data.plateOffset, 0, 16);
+
+  const slide = frame >= entry && frame <= exit ? 2 * (ring - 1) : shift;
+  const drop = Math.max(0, data.restHeight - poses[0][1]);
+  function limits([x, y, z]) {
+    let lo = Infinity,
+      hi = -Infinity;
+    function include(cx, cy, cz, r) {
+      const v = cx * x + cy * y + cz * z;
+      lo = Math.min(lo, v - r);
+      hi = Math.max(hi, v + r);
+    }
+    include(0, 0, -28.224, 0.8);
+    include(0, 0, 1, 2.25);
+    include(0, 0, -20.411, 2.25);
+    for (const offset of [slide, slide - 16]) {
+      include(0, -15 - drop, offset, 0.85);
+      include(0, -1.1 - drop, offset + 1.4, 3.25);
+      include(0, 1.54 - drop, offset, 0.85);
+    }
+    include(-2, 4.15, -3, 0.88);
+    return [(lo + hi) / 2, hi - lo];
+  }
+  const [mx, spanX] = limits(right),
+    [my, spanY] = limits(up);
+  const project = (axis) => axis.reduce((a, b, i) => a + b * track[i], 0);
+  const available = height - Math.min(height * 0.21, w < 570 ? 104 : 124);
+  const scale =
+    zoom *
+    (focused
+      ? Math.min(w, available) / 8
+      : Math.min((0.88 * w) / spanX, available / spanY));
+  return {
+    basis: [...right, ...up, ...front],
+    scale: [(2 * scale) / w, (2 * scale) / height],
+    center: [
+      focused ? project(right) : mx,
+      (focused ? project(up) : my) + Math.min(13, height * 0.035) / scale,
+    ],
+  };
+}
+
+function createRenderer(gl, geometry, palette) {
+  const rgb = (hex) =>
+    [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const enamel = palette.map(rgb);
+  const colors = [
+    rgb("#c4d7e9"),
+    rgb("#879eb7"),
+    ...enamel.map((v) => v.map((c) => c * 0.72 + 0.25)),
+    ...enamel,
+  ];
+
+  const program = gl.createProgram();
+  function shader(type, source) {
+    const unit = gl.createShader(type);
+    gl.shaderSource(unit, source);
+    gl.compileShader(unit);
+    if (!gl.getShaderParameter(unit, gl.COMPILE_STATUS))
+      throw Error(gl.getShaderInfoLog(unit));
+    gl.attachShader(program, unit);
+  }
+  shader(
+    gl.VERTEX_SHADER,
+    `
+    attribute vec3 position, normal;
+    uniform vec3 translation;
+    uniform vec4 q;
+    uniform mat3 camera;
+    uniform vec2 scale, center;
+    varying vec3 N;
+    vec3 rotate(vec3 v) {return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+    void main(){
+      vec3 p=(rotate(position)+translation)*camera;
+      N=rotate(normal)*camera;
+      gl_Position=vec4((p.xy-center)*scale,-p.z/64.,1.);
+    }`,
+  );
+  shader(
+    gl.FRAGMENT_SHADER,
+    `
+    precision mediump float;
+    varying vec3 N;
+    uniform vec3 base;
+    void main(){
+      vec3 n=normalize(N);
+      float a=max(0.,dot(n,normalize(vec3(-.46,.65,.64))));
+      float b=max(0.,dot(n,normalize(vec3(.66,.32,.68))));
+      float edge=1.-abs(n.z);
+      vec3 env=vec3(.39+.26*n.y+.48*a+.24*b+.26*edge*edge);
+      vec3 reflection=vec3(.96,.98,1.)*(.45*pow(a,29.)+.38*pow(b,42.));
+      reflection+=vec3(.16,.19,.22)*pow(edge,3.);
+      gl_FragColor=vec4(base*env+reflection+vec3(.005,.018,.035),1.);
+    }`,
+  );
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+    throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const locations = {};
+  for (const name of ["translation", "q", "camera", "scale", "center", "base"])
+    locations[name] = gl.getUniformLocation(program, name);
+  const pos = gl.getAttribLocation(program, "position"),
+    nor = gl.getAttribLocation(program, "normal");
+  gl.enableVertexAttribArray(pos);
+  gl.enableVertexAttribArray(nor);
+  gl.enable(gl.DEPTH_TEST);
+  function buffer(target, values) {
+    const b = gl.createBuffer();
+    gl.bindBuffer(target, b);
+    gl.bufferData(target, values, gl.STATIC_DRAW);
+    return b;
+  }
+  const sets = geometry.map(({ vertices, indices }) => ({
+    vertices: buffer(gl.ARRAY_BUFFER, vertices),
+    indices: buffer(gl.ELEMENT_ARRAY_BUFFER, indices),
+    count: indices.length,
+  }));
+  const identity = [0, 0, 0, 0, 0, 0, 1];
+  return (poses, { basis, center, scale }, focusRing) => {
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix3fv(locations.camera, false, basis);
+    gl.uniform2fv(locations.scale, scale);
+    gl.uniform2fv(locations.center, center);
+    let i = 0;
+    for (const mesh of sets) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vertices);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indices);
+      gl.vertexAttribPointer(pos, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(nor, 3, gl.FLOAT, false, 24, 12);
+      const count = i < 2 ? 1 : RING_COUNT;
+      for (let j = 0; j < count; j++, i++) {
+        const t = i ? poses[i - 1] : identity;
+        gl.uniform3f(locations.translation, t[0], t[1], t[2]);
+        gl.uniform4f(locations.q, t[3], t[4], t[5], t[6]);
+        const dim = focusRing && i >= 2 && j + 1 !== focusRing;
+        gl.uniform3fv(locations.base, dim ? [0.36, 0.45, 0.54] : colors[i]);
+        gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+  };
+}
+
+// Prefer the first supported language in the browser's ordered preferences.
+function browserLanguage({ languages, language }) {
+  for (const tag of languages?.length ? languages : [language]) {
+    const primary = tag?.toLowerCase().split("-")[0];
+    if (primary === "zh" || primary === "en") return primary;
+  }
+  return "en";
+}
+
+const messages = {
+  name: ["Nine Rings", "九连环"],
+  subtitle: ["3D walkthrough", "三维解法演示"],
+  direction: ["Animation direction", "动画方向"],
+  solve: ["Solve", "解开"],
+  reassemble: ["Reassemble", "合回"],
+  solved: ["Solved", "全部解开"],
+  reassembled: ["Reassembled", "全部合回"],
+  language: ["中文", "English"],
+  player: ["Animation player", "动画播放器"],
+  model: ["Nine Rings 3D model. Drag to rotate.", "九连环立体模型，可拖动旋转"],
+  step: ["Step", "第"],
+  stepSuffix: ["", " 步"],
+  remove: ["Remove ring ", "卸下第 "],
+  attach: ["Attach ring ", "装回第 "],
+  ring: ["Ring ", "第 "],
+  ringSuffix: ["", " 环"],
+  follow: ["Follow the active ring", "跟随当前环"],
+  focus: ["Focus", "特写"],
+  reset: ["Reset view", "重置视角"],
+  rotate: ["Drag to rotate", "拖动旋转"],
+  pinch: ["Pinch to zoom", "双指缩放"],
+  minus: ["Zoom out", "缩小"],
+  plus: ["Zoom in", "放大"],
+  timeline: ["Playback position", "播放进度"],
+  previous: ["Previous step", "上一步"],
+  next: ["Next step", "下一步"],
+  play: ["Play", "播放"],
+  pause: ["Pause", "暂停"],
+  loop: ["Loop this step", "单步循环"],
+  speed: ["Playback speed", "播放速度"],
+  fullscreen: ["Toggle fullscreen", "切换全屏"],
+  steps: ["Steps", "步骤导航"],
+  filter: ["Filter by ring", "按环号筛选"],
+  all: ["All rings", "全部环"],
+  number: ["Step number", "跳转步数"],
+  placeholder: ["Step 1 – ", "输入步数 1 – "],
+  jump: ["Go", "跳转"],
+  rows: ["Jump to a step", "点击步骤跳转"],
+  current: ["Show current step", "定位当前步骤"],
+  space: ["Space", "空格"],
+  noWebGL: [
+    "Open this page in a browser with WebGL and hardware acceleration enabled.",
+    "请在支持 WebGL 的浏览器中打开，并启用硬件加速。",
+  ],
+  restoring: ["Restoring graphics…", "图形上下文已暂停，正在恢复…"],
+};
+
+const $ = (id) => document.getElementById(id);
+const data = unpackMotion(JSON.parse($("data").textContent));
+const { fps, frames } = data;
+const last = frames - 1;
+let reverse = false;
+let moves = data.moves;
+let language = browserLanguage(navigator);
+const t = (key) => messages[key][language === "zh" ? 1 : 0];
+const sample = createSampler(data);
+const geometry = makeMeshes(data);
+const view = $("view");
+const palette = [
+  "#ff6954",
+  "#36cf93",
+  "#549fff",
+  "#ffb53e",
+  "#b285ff",
+  "#2ad4e2",
+  "#f583b5",
+  "#b8d952",
+  "#ed9964",
+];
+const overview = { azimuth: 0.99, elevation: 0.373, zoom: 1, focused: false };
+const closeUp = { azimuth: 0.74, elevation: 0.83, zoom: 1, focused: true };
+const orbit = { ...overview };
+let current = 0;
+let frame = 0;
+let complete = false;
+let playing = false;
+let looping = false;
+let resumeAfterScrub = false;
+let lastTime = 0;
+let lastDraw = -Infinity;
+let pending = 0;
+const toggle = (id, on) => $(id).setAttribute("aria-pressed", String(on));
+
+const gl = view.getContext("webgl", { alpha: true, antialias: true });
+let draw;
+
+function setupRenderer() {
+  if (!gl) {
+    $("error").textContent = t("noWebGL");
+    $("error").hidden = false;
+    return;
+  }
+  draw = createRenderer(gl, geometry, palette);
+  $("error").hidden = true;
+  requestDraw();
+}
+view.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  setPlaying(false);
+  draw = null;
+  $("error").textContent = t("restoring");
+  $("error").hidden = false;
+});
+view.addEventListener("webglcontextrestored", setupRenderer);
+new ResizeObserver(() => {
+  const w = view.clientWidth,
+    h = view.clientHeight;
+  if (!w || !h) return;
+  const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2200000 / (w * h)));
+  view.width = Math.round(w * ratio);
+  view.height = Math.round(h * ratio);
+  requestDraw();
+}).observe(view);
+
+const timeline = $("timeline"),
+  rows = $("rows"),
+  filter = $("filter");
+timeline.max = last;
+$("number").max = moves.length;
+$("total").textContent = moves.length;
+const padded = (n) => String(n).padStart(2, "0");
+function clock(f) {
+  const seconds = Math.floor(f / fps);
+  return padded(Math.floor(seconds / 60)) + ":" + padded(seconds % 60);
+}
+$("duration").textContent = clock(last);
+const actionText = ({ remove, ring }) =>
+  t(remove ? "remove" : "attach") + ring + t("ringSuffix");
+const stepText = (i) => t("step") + " " + (i + 1) + t("stepSuffix");
+for (let i = 1; i <= RING_COUNT; i++) filter.add(new Option("", i));
+const stepLinks = moves.map((_, i) => {
+  const button = document.createElement("a");
+  button.className = "row";
+  button.innerHTML = `<span>${String(i + 1).padStart(3, "0")}</span><i class="ring"></i><bdi></bdi><time></time>`;
+  button.onclick = (e) => {
+    if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
+      e.preventDefault();
+      jump(i);
+    }
+  };
+  rows.append(button);
+  return button;
+});
+function refreshSteps() {
+  stepLinks.forEach((button, i) => {
+    const { begin, ring } = moves[i];
+    button.href = (reverse ? "#mode=reassemble&step=" : "#step=") + (i + 1);
+    button.style.setProperty("--ring", palette[ring - 1]);
+    button.querySelector("bdi").textContent = actionText(moves[i]);
+    button.querySelector("time").textContent = clock(begin);
+  });
+}
+
+function localize() {
+  document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+  document.title = t("name") + " · " + t("subtitle");
+  $("language").lang = language === "zh" ? "en" : "zh-CN";
+  for (const el of document.querySelectorAll("[data-text]"))
+    el.textContent = t(el.dataset.text);
+  for (const el of document.querySelectorAll("[data-label]")) {
+    const label = t(el.dataset.label);
+    el.setAttribute("aria-label", label);
+    if (el.matches("button,select")) el.title = label;
+  }
+  $("previous").title += " (←)";
+  $("next").title += " (→)";
+  $("number").placeholder = t("placeholder") + moves.length;
+  if (!$("error").hidden)
+    $("error").textContent = t(gl ? "restoring" : "noWebGL");
+  for (let i = 1; i <= RING_COUNT; i++)
+    filter.options[i].textContent = t("ring") + i + t("ringSuffix");
+  updatePlayLabel();
+}
+$("language").onclick = () => {
+  language = language === "zh" ? "en" : "zh";
+  localize();
+  refreshSteps();
+  updateProgress(true);
+};
+
+// Browsing ahead in the list must not be interrupted by auto-scrolling.
+let follow = true;
+for (const event of ["wheel", "touchmove"])
+  rows.addEventListener(event, () => (follow = false), { passive: true });
+function revealCurrentStep() {
+  follow = true;
+  const item = stepLinks[current];
+  if (item.hidden) return;
+  const rect = item.getBoundingClientRect(),
+    box = rows.getBoundingClientRect();
+  if (rect.top < box.top || rect.bottom > box.bottom)
+    rows.scrollTop += rect.top - box.top - box.height * 0.38;
+}
+function applyFilter(ring) {
+  filter.value = ring;
+  stepLinks.forEach((b, i) => {
+    b.hidden = ring !== 0 && moves[i].ring !== ring;
+  });
+  rows.scrollTop = 0;
+}
+filter.onchange = () => applyFilter(+filter.value);
+$("current").onclick = () => {
+  applyFilter(0);
+  revealCurrentStep();
+};
+$("jump").onsubmit = (e) => {
+  e.preventDefault();
+  applyFilter(0);
+  jump(+$("number").value - 1);
+  $("number").value = "";
+  $("number").blur();
+};
+
+function renderStep() {
+  stepLinks[current].setAttribute("aria-current", "step");
+  $("step").textContent = current + 1;
+  $("action").textContent = complete
+    ? t(reverse ? "reassembled" : "solved")
+    : actionText(moves[current]);
+  $("marker").style.setProperty(
+    "--ring",
+    complete ? "var(--accent)" : palette[moves[current].ring - 1],
+  );
+  $("next").disabled = current === moves.length - 1;
+}
+function updateProgress(force = false) {
+  const index = locate(moves, frame);
+  const done = frame >= moves.at(-1).end;
+  if (force || current !== index || complete !== done) {
+    stepLinks[current].removeAttribute("aria-current");
+    current = index;
+    complete = done;
+    renderStep();
+    if (follow) revealCurrentStep();
+  }
+  $("previous").disabled = frame === 0;
+  const stamp = clock(frame);
+  if ($("time").textContent !== stamp) $("time").textContent = stamp;
+  timeline.value = frame;
+  timeline.parentElement.style.setProperty("--pos", (100 * frame) / last + "%");
+  timeline.setAttribute("aria-valuetext", stamp + " · " + stepText(current));
+}
+
+function requestDraw() {
+  if (!pending) pending = requestAnimationFrame(tick);
+}
+function tick(now) {
+  pending = 0;
+  if (playing) {
+    // Limit GPU work on high-refresh displays without slowing the timeline.
+    if (now - lastDraw < 15) {
+      requestDraw();
+      return;
+    }
+    lastDraw = now;
+    const delta =
+      (Math.max(0, now - lastTime) * fps * +$("speed").value) / 1000;
+    lastTime = now;
+    frame += delta;
+    if (looping) {
+      const begin = moves[current].begin,
+        end = moves[current].end + data.gap;
+      if (frame >= end) frame = begin + ((frame - begin) % (end - begin));
+    } else if (frame >= last) {
+      frame = last;
+      setPlaying(false);
+    }
+    updateProgress();
+  }
+  if (draw) {
+    const poses = sample(reverse ? last - frame : frame);
+    const move = moves[current];
+    const projection = cameraProjection(view, orbit, data, poses, move, frame);
+    draw(poses, projection, orbit.focused ? move.ring : 0);
+  }
+  if (playing) requestDraw();
+}
+function setPlaying(on) {
+  if (on && frame >= last) seek(looping ? moves[current].begin : 0);
+  playing = on;
+  lastTime = performance.now();
+  $("play")
+    .querySelector("use")
+    .setAttribute("href", playing ? "#pauseIcon" : "#playIcon");
+  updatePlayLabel();
+  requestDraw();
+}
+function updatePlayLabel() {
+  const label = t(playing ? "pause" : "play");
+  $("play").title = label + " (" + t("space") + ")";
+  $("play").setAttribute("aria-label", label);
+}
+function seek(value, revealStep = false) {
+  frame = clamp(value, 0, last);
+  if (frame >= last && playing) setPlaying(false);
+  lastTime = performance.now();
+  if (revealStep) follow = true;
+  updateProgress(revealStep);
+  requestDraw();
+}
+function jump(i) {
+  seek(moves[clamp(i, 0, moves.length - 1)].begin, true);
+}
+function togglePlayback() {
+  setPlaying(!playing);
+}
+function nextStep() {
+  jump(current + 1);
+}
+function previousStep() {
+  if (current > 0) jump(current - 1);
+  else seek(0);
+}
+$("play").onclick = togglePlayback;
+$("previous").onclick = previousStep;
+$("next").onclick = nextStep;
+$("loop").onclick = () => {
+  looping = !looping;
+  toggle("loop", looping);
+  if (looping && complete) jump(current);
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    resumeAfterScrub = false;
+    setPlaying(false);
+  }
+});
+function previewTimeline(e) {
+  const rect = timeline.getBoundingClientRect(),
+    x = clamp(e.clientX - rect.left, 0, rect.width);
+  const f = clamp((x - 7.5) / (rect.width - 15), 0, 1) * last;
+  const tip = $("preview");
+  tip.style.left = clamp(x, 76, rect.width - 76) + "px";
+  tip.textContent = clock(f) + " · " + stepText(locate(moves, f));
+  tip.hidden = false;
+}
+timeline.onpointerdown = (e) => {
+  timeline.setPointerCapture(e.pointerId);
+  resumeAfterScrub = playing;
+  setPlaying(false);
+  previewTimeline(e);
+};
+timeline.onpointermove = previewTimeline;
+timeline.onpointerleave = () => {
+  $("preview").hidden = true;
+};
+timeline.onpointerup = timeline.onpointercancel = () => {
+  $("preview").hidden = true;
+  if (resumeAfterScrub && +timeline.value < last) setPlaying(true);
+  resumeAfterScrub = false;
+};
+timeline.oninput = () => seek(+timeline.value);
+function resetCamera(close = false) {
+  Object.assign(orbit, close ? closeUp : overview);
+  toggle("focus", close);
+  requestDraw();
+}
+$("focus").onclick = () => resetCamera(!orbit.focused);
+view.ondblclick = $("reset").onclick = () => resetCamera();
+function magnify(r) {
+  orbit.zoom = clamp(orbit.zoom * r, 0.55, 4);
+  requestDraw();
+}
+$("minus").onclick = () => magnify(1 / 1.24);
+$("plus").onclick = () => magnify(1.24);
+view.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    magnify(Math.exp(-e.deltaY * 0.0013));
+  },
+  { passive: false },
+);
+const points = new Map();
+const distance = (a, b) =>
+  Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+view.onpointerdown = (e) => {
+  view.setPointerCapture(e.pointerId);
+  points.set(e.pointerId, e);
+};
+view.onpointermove = (e) => {
+  const p = points.get(e.pointerId);
+  if (!p) return;
+  if (points.size === 1) {
+    orbit.azimuth -= (e.clientX - p.clientX) * 0.009;
+    orbit.elevation = clamp(
+      orbit.elevation + (e.clientY - p.clientY) * 0.009,
+      -1.52,
+      1.52,
+    );
+    requestDraw();
+  } else if (points.size === 2) {
+    const other = [...points.values()].find((a) => a !== p);
+    magnify(distance(e, other) / Math.max(1, distance(p, other)));
+  }
+  points.set(e.pointerId, e);
+};
+view.onlostpointercapture = (e) => points.delete(e.pointerId);
+const player = document.querySelector(".player");
+$("full").onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (player.classList.contains("cover")) {
+    player.classList.remove("cover");
+    return;
+  }
+  try {
+    await player.requestFullscreen();
+  } catch {
+    // Embedded browsers may deny native fullscreen.
+    player.classList.add("cover");
+  }
+};
+$("gesture").hidden = !navigator.maxTouchPoints;
+const shortcuts = {
+  " ": togglePlayback,
+  ArrowRight: nextStep,
+  ArrowLeft: previousStep,
+  Home: () => seek(0),
+  End: () => {
+    setPlaying(false);
+    seek(last);
+  },
+  ".": () => {
+    setPlaying(false);
+    seek(Math.floor(frame) + 1);
+  },
+  ",": () => {
+    setPlaying(false);
+    seek(Math.ceil(frame) - 1);
+  },
+};
+document.addEventListener("keydown", (e) => {
+  if (
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.target.matches("input[type=number],select")
+  )
+    return;
+  if (e.key === "Escape") player.classList.remove("cover");
+  if (Object.hasOwn(shortcuts, e.key)) {
+    e.preventDefault();
+    shortcuts[e.key]();
+  }
+});
+function openLocation() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  reverse = params.get("mode") === "reassemble";
+  moves = reverse ? reverseMoves(data.moves, last) : data.moves;
+  refreshSteps();
+  toggle("solve", !reverse);
+  toggle("reassemble", reverse);
+  applyFilter(0);
+  const step = Number(params.get("step"));
+  seek(moves[step - 1]?.begin ?? 0, true);
+}
+$("solve").onclick = () => {
+  if (reverse) location.hash = "mode=solve";
+};
+$("reassemble").onclick = () => {
+  if (!reverse) location.hash = "mode=reassemble";
+};
+window.addEventListener("hashchange", openLocation);
+localize();
+setupRenderer();
+openLocation();
+
+    </script>
+  </body>
+</html>
