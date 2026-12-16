@@ -15,6 +15,12 @@ const hashExtension = [".js"];
 const folderBlackList = ["node_modules", "webGenerate"];
 const jsFolderBlackList = ["webGenerate", "program", "img", "libs"];
 
+function pathLabel(name: string, title?: string): string {
+  // The Markdown converter also uses the file stem as a fallback title.
+  if (title && title !== name) return title;
+  return name.replace(/[_-]+/g, " ");
+}
+
 function folderTreeHtml(
   dir: string,
   articles: ArticlesMap,
@@ -36,7 +42,6 @@ function folderTreeHtml(
     const files: { name: string; baseName: string }[] = [];
 
     for (const entry of entries) {
-      const full = path.join(currentPath, entry.name);
       if (entry.isDirectory() && !entry.name.startsWith(".")) {
         subdirs.push(entry);
       } else if (
@@ -64,66 +69,16 @@ function folderTreeHtml(
       const subPath = path.join(currentPath, sub.name);
       const subRel = path.posix.join(relativePath, sub.name);
 
-      let subEntries: fs.Dirent[];
-      try {
-        subEntries = fs.readdirSync(subPath, { withFileTypes: true });
-      } catch {
-        continue;
-      }
-      const subSubdirs = subEntries.filter((e) => e.isDirectory() && !e.name.startsWith("."));
-      const subFiles = subEntries.filter((e) => e.isFile() && clickableExtension.some((ext) => e.name.endsWith(ext)));
-
-      const folderZh = tr(sub.name, "zh");
-      const folderEn = tr(sub.name, "en");
-
-      if (subSubdirs.length === 0 && subFiles.length === 1) {
-        const singleFile = subFiles[0]!;
-        const singleBase = path.basename(singleFile.name, path.extname(singleFile.name));
-        const isIndexOrReadme = singleBase === "index" || singleBase === "readme";
-        const href = path.posix.join("/", subRel, singleFile.name);
-        const articleKey = path.posix.join(subRel, singleBase);
-        const article = articles[articleKey];
-
-        if (article) {
-          if (article.lang === "both" || article.lang === "zh") {
-            const zhHref = article.url_zh || href;
-            const zhTitle = article.title_zh || singleBase;
-            const isFallback = article.lang === "zh" ? ' data-fallback="true"' : "";
-            result += html`<li data-lang="zh"${isFallback}>
-              <a href="${zhHref}">${isIndexOrReadme ? folderZh : `${folderZh} / ${zhTitle}`}</a>
-            </li>`;
-          }
-          if (article.lang === "both" || article.lang === "en") {
-            const enHref = article.url_en || href;
-            const enTitle = article.title_en || singleBase;
-            const isFallback = article.lang === "en" ? ' data-fallback="true"' : "";
-            result += html`<li data-lang="en"${isFallback}>
-              <a href="${enHref}">${isIndexOrReadme ? folderEn : `${folderEn} / ${enTitle}`}</a>
-            </li>`;
-          }
-        } else {
-          result += html`<li>
-            <a href="${href}">${isIndexOrReadme ? folderZh : `${folderZh} / ${singleBase}`}</a>
-          </li>`;
-        }
-        continue;
-      }
-
-      const children = visit(subPath, subRel);
-      if (!children) continue;
-
-      result += html`<li class="tree-branch tree-collapsed">
-        <span class="tree-folder" data-lang="zh">${folderZh}</span>
-        <span class="tree-folder" data-lang="en">${folderEn}</span>
-        <ul>
-          ${children}
-        </ul>
-      </li>`;
+      result += visit(subPath, subRel);
     }
 
-    const fileGroups: Map<string, { name: string; baseName: string }[]> = new Map();
+    // Only group language variants and redirects belonging to the same article.
+    const fileGroups = new Map<string, typeof files>();
     for (const f of files) {
-      const stem = f.baseName.replace(/-(zh|en)$/, "");
+      const base = f.baseName.replace(/-(zh|en)$/, "");
+      const stem = articles[path.posix.join(relativePath, base)]
+        ? base
+        : f.baseName;
       let group = fileGroups.get(stem);
       if (!group) {
         group = [];
@@ -132,11 +87,19 @@ function folderTreeHtml(
       group.push(f);
     }
 
-    const processedStems = new Set<string>();
+    // Resource-only subdirectories contribute no entries to the tree.
+    const singlePage = relativePath !== "" && !result && fileGroups.size === 1;
+    const folder = path.posix.basename(relativePath);
+    const folderZh = pathLabel(folder, tr(folder, "zh"));
+    const folderEn = pathLabel(folder, tr(folder, "en"));
 
     for (const [stem, group] of fileGroups) {
-      if (processedStems.has(stem)) continue;
-      processedStems.add(stem);
+      function linkTitle(folderName: string, title?: string): string {
+        const label = pathLabel(stem, title);
+        if (!singlePage) return label;
+        if (stem === "index" || stem === "readme") return folderName;
+        return `${folderName} / ${label}`;
+      }
 
       const articleKey = path.posix.join(relativePath, stem);
       const article = articles[articleKey];
@@ -145,19 +108,17 @@ function folderTreeHtml(
         if (article.lang === "both" || article.lang === "zh") {
           const zhFile = group.find((g) => g.baseName === stem || g.baseName === `${stem}-zh`);
           const zhHref = article.url_zh || (zhFile ? path.posix.join("/", relativePath, zhFile.name) : "");
-          const zhTitle = article.title_zh || stem;
           const isFallback = article.lang === "zh" ? ' data-fallback="true"' : "";
           result += html`<li data-lang="zh"${isFallback}>
-            <a href="${zhHref}">${zhTitle}</a>
+            <a href="${zhHref}">${linkTitle(folderZh, article.title_zh)}</a>
           </li>`;
         }
         if (article.lang === "both" || article.lang === "en") {
           const enFile = group.find((g) => g.baseName === stem || g.baseName === `${stem}-en`);
           const enHref = article.url_en || (enFile ? path.posix.join("/", relativePath, enFile.name) : "");
-          const enTitle = article.title_en || stem;
           const isFallback = article.lang === "en" ? ' data-fallback="true"' : "";
           result += html`<li data-lang="en"${isFallback}>
-            <a href="${enHref}">${enTitle}</a>
+            <a href="${enHref}">${linkTitle(folderEn, article.title_en)}</a>
           </li>`;
         }
       } else {
@@ -165,13 +126,21 @@ function folderTreeHtml(
           const hrefBase = path.posix.join("/", relativePath, f.name);
           const isJsHash = hashExtension.some((ext) => f.name.endsWith(ext));
           result += html`<li>
-            ${isJsHash ? `<a href="#">` : `<a href="${hrefBase}">`}${f.baseName}</a>
+            ${isJsHash ? `<a href="#">` : `<a href="${hrefBase}">`}${linkTitle(folderZh)}</a>
           </li>`;
         }
       }
     }
 
-    return result;
+    if (!relativePath || !result || singlePage) return result;
+
+    return html`<li class="tree-branch tree-collapsed">
+      <span class="tree-folder" data-lang="zh">${folderZh}</span>
+      <span class="tree-folder" data-lang="en">${folderEn}</span>
+      <ul>
+        ${result}
+      </ul>
+    </li>`;
   }
 
   const tree = visit(dir, "");
