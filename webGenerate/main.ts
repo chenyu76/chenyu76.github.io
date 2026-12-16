@@ -7,10 +7,11 @@ import {
   generateHtmlFile,
   readTemplateHTML,
 } from "./convert2HTML.js";
-import { syncRepositories } from "./syncRepositories.js";
+import { repositoryPath, syncRepositories } from "./syncRepositories.js";
+import { syncRelease } from "./syncReleases.js";
 import { __dirname, tocGen } from "./toc.js";
 import { generateRecommend } from "./generateRecommend.js";
-import { gitRepositories, recommend } from "./webConfig.js";
+import { gitRepositories, recommend, releaseRepositories } from "./webConfig.js";
 import { detectLanguage, UI } from "./language.js";
 import type { Lang } from "./language.js";
 import { langJs } from "./language.js";
@@ -65,9 +66,18 @@ const rootPath = path.dirname(__dirname);
 
 if (!process.env.SKIP_SYNC) {
   await syncRepositories(rootPath, gitRepositories);
+  for (const release of releaseRepositories) {
+    await syncRelease(rootPath, release);
+  }
 }
 
-const articles = allMarkdown2Html(rootPath, templateHTML, rootPath);
+// Release 中的 Markdown 和 HTML 都是成品，离线生成时也要跳过。
+const articles = allMarkdown2Html(
+  rootPath,
+  templateHTML,
+  rootPath,
+  releaseRepositories.map(repositoryPath),
+);
 
 const cardStyle = html`
   <style>

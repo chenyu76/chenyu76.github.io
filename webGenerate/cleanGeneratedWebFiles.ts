@@ -3,7 +3,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 import { deleteRepositories } from "./syncRepositories.js";
-import { gitRepositories } from "./webConfig.js";
+import { deleteReleases } from "./syncReleases.js";
+import { gitRepositories, releaseRepositories } from "./webConfig.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -57,6 +58,7 @@ function removeFile(p: string) {
 }
 
 const rootPath = path.dirname(__dirname);
+await deleteReleases(rootPath, releaseRepositories);
 deleteGeneratedHTML(rootPath);
 await deleteRepositories(rootPath, gitRepositories);
 removeFile(path.join(rootPath, "index.html"));
