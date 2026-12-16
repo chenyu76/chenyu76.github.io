@@ -2,7 +2,7 @@
 
 是学生。
 
-因为没有评论区，你可以在[Github Discussions](https://github.com/chenyu76/chenyu76.github.io/discussions)留下意见。
+因为没有评论区，你可以在[Github Discussions](https://github.com/chenyu76/chenyu76.github.io/discussions)留下评论。
 
 ---
 

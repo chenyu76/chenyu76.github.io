@@ -2,7 +2,7 @@
 
 I am a student.
 
-Since there is no comment section, you can leave feedback at [Github Discussions](https://github.com/chenyu76/chenyu76.github.io/discussions).
+Since there is no comment section, you can leave comments at [Github Discussions](https://github.com/chenyu76/chenyu76.github.io/discussions).
 
 ---
 

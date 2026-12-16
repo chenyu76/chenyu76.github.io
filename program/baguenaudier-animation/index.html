@@ -30,6 +30,7 @@
 }
 
 body {
+  font-size: 0.875rem;
   margin: 0 auto;
   max-width: 1800px;
   height: 100dvh;
@@ -42,12 +43,10 @@ p {
   margin: 0;
 }
 
-h1 {
-  font-size: inherit;
-}
-
+h1,
 h2 {
-  font-size: 1rem;
+  font-size: inherit;
+  font-weight: 700;
 }
 
 button,
@@ -196,12 +195,6 @@ aside {
   justify-self: end;
 }
 
-.tools,
-.zoom,
-.options {
-  font-size: 0.82rem;
-}
-
 .direction button + button,
 .tools button + button,
 .zoom button + button,
@@ -211,7 +204,6 @@ aside {
 
 .info {
   gap: 14px;
-  font-size: 0.82rem;
   color: var(--muted);
 }
 
@@ -238,7 +230,6 @@ aside {
   left: var(--inset);
   bottom: calc(var(--inset) + 9px);
   color: var(--muted);
-  font-size: 0.78rem;
   pointer-events: none;
 }
 
@@ -266,29 +257,20 @@ aside {
   align-items: center;
 }
 
-.scrub::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  height: 4px;
-  pointer-events: none;
-  background: linear-gradient(to right, var(--accent) var(--pos, 0%), var(--line) var(--pos, 0%));
-}
-
 #timeline {
   appearance: none;
   width: 100%;
   height: 34px;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: linear-gradient(to right, var(--accent) var(--pos), var(--line) var(--pos))
+    center / 100% 4px no-repeat;
   cursor: pointer;
   touch-action: none;
 }
 
 #timeline::-webkit-slider-thumb {
   appearance: none;
-  position: relative;
   background: var(--accent);
   width: 15px;
   height: 15px;
@@ -314,14 +296,12 @@ aside {
   border: 1px solid var(--line);
   padding: 6px 10px;
   white-space: nowrap;
-  font-size: 0.82rem;
   pointer-events: none;
 }
 
 .clock {
   gap: 6px;
   color: var(--muted);
-  font-size: 0.82rem;
 }
 
 #time {
@@ -356,7 +336,6 @@ aside {
 /* Step navigation */
 aside {
   padding: 14px;
-  font-size: 0.82rem;
 }
 
 .asideHeading {
@@ -426,7 +405,6 @@ aside {
 
 .row span,
 .row time {
-  font-size: 0.76rem;
   color: var(--muted);
 }
 
@@ -476,10 +454,6 @@ aside {
     grid-column: 1 / -1;
     justify-self: center;
   }
-
-  .direction button {
-    font-size: 0.875rem;
-  }
 }
 
 @container (max-width: 490px) {
@@ -496,7 +470,6 @@ aside {
 
   .clock {
     gap: 4px;
-    font-size: 0.76rem;
   }
 
   .options > * {
@@ -520,6 +493,11 @@ aside {
       </symbol>
       <symbol id="prevIcon" viewBox="0 0 24 24"><path d="M5 5V19M19 5L9 12L19 19Z" /></symbol>
       <symbol id="nextIcon" viewBox="0 0 24 24"><path d="M19 5V19M5 5L15 12L5 19Z" /></symbol>
+      <symbol id="loopIcon" viewBox="0 0 24 24">
+        <path d="M3 11V9a4 4 0 0 1 4-4h13l-3-3m3 3-3 3M21 13v2a4 4 0 0 1-4 4H4l3 3m-3-3 3-3" />
+      </symbol>
+      <symbol id="minusIcon" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="plusIcon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
       <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7" /></symbol>
       <symbol id="focusIcon" viewBox="0 0 24 24">
         <path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5" />
@@ -568,10 +546,10 @@ aside {
           </div>
           <div class="zoom">
             <button id="minus" data-label="minus">
-              <svg><path d="M5 12h14" /></svg>
+              <svg><use href="#minusIcon" /></svg>
             </button>
             <button id="plus" data-label="plus">
-              <svg><path d="M5 12h14M12 5v14" /></svg>
+              <svg><use href="#plusIcon" /></svg>
             </button>
           </div>
           <p id="error" hidden></p>
@@ -600,11 +578,7 @@ aside {
             </div>
             <div class="options">
               <button id="loop" aria-pressed="false" data-label="loop">
-                <svg>
-                  <path
-                    d="M3 11V9a4 4 0 0 1 4-4h13l-3-3m3 3-3 3M21 13v2a4 4 0 0 1-4 4H4l3 3m-3-3 3-3"
-                  />
-                </svg>
+                <svg><use href="#loopIcon" /></svg>
               </button>
               <select id="speed" data-label="speed">
                 <option value=".25">0.25×</option>
@@ -1487,7 +1461,7 @@ function updateProgress(force = false) {
   const stamp = clock(frame);
   if ($("time").textContent !== stamp) $("time").textContent = stamp;
   timeline.value = frame;
-  timeline.parentElement.style.setProperty("--pos", (100 * frame) / last + "%");
+  timeline.style.setProperty("--pos", (100 * frame) / last + "%");
   timeline.setAttribute("aria-valuetext", stamp + " · " + stepText(current));
 }
 
