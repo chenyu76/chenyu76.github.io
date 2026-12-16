@@ -86,10 +86,12 @@ const cardStyle = html`
       display: flex;
       flex-direction: column;
       font-family: sans-serif;
-      width: auto;
-      flex-grow: 1;
-      max-width: var(--main-width);
       margin: 40px auto;
+    }
+    @media (max-width: 799px) {
+      .card {
+        max-width: var(--main-width);
+      }
     }
     .card-top {
       flex: 1;
